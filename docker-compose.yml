@@ -1,0 +1,83 @@
+name: indiedev-dmq
+
+x-mongo: &mongo
+  image: mongo:8.0
+  networks: [dmq]
+  healthcheck:
+    test: ["CMD", "mongosh", "--quiet", "--eval", "quit(db.adminCommand({ ping: 1 }).ok === 1 ? 0 : 1)"]
+    interval: 5s
+    timeout: 5s
+    retries: 20
+    start_period: 15s
+
+x-app: &app
+  networks: [dmq]
+  healthcheck: &app-health
+    interval: 5s
+    timeout: 5s
+    retries: 20
+    start_period: 20s
+
+services:
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_DEFAULT_MODE: ${VITE_DEFAULT_MODE:-mock}
+        VITE_ORDER_URL: ${VITE_ORDER_URL:-/backend/order}
+        VITE_BROKER_URL: ${VITE_BROKER_URL:-/backend/broker}
+        VITE_INVENTORY_URL: ${VITE_INVENTORY_URL:-/backend/inventory}
+    ports: ["127.0.0.1:${PLAYGROUND_PORT:-4200}:80"]
+    networks: [dmq]
+    healthcheck:
+      <<: *app-health
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+  order-service:
+    <<: *app
+    build: ./order-service
+    ports: ["127.0.0.1:${ORDER_PORT:-8081}:8081"]
+    environment:
+      MONGODB_URI: ${ORDER_MONGODB_URI:-mongodb://order-mongodb:27017/orders?serverSelectionTimeoutMS=3000}
+    depends_on:
+      order-mongodb: { condition: service_healthy }
+    healthcheck:
+      <<: *app-health
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8081/actuator/health"]
+  dmq-broker:
+    <<: *app
+    build: ./dmq-broker
+    ports: ["127.0.0.1:${BROKER_PORT:-8080}:8080"]
+    environment:
+      MONGODB_URI: ${BROKER_MONGODB_URI:-mongodb://dmq-mongodb:27017/dmq?serverSelectionTimeoutMS=3000}
+    depends_on:
+      dmq-mongodb: { condition: service_healthy }
+    healthcheck:
+      <<: *app-health
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/actuator/health"]
+  inventory-service:
+    <<: *app
+    build: ./inventory-service
+    ports: ["127.0.0.1:${INVENTORY_PORT:-8082}:8082"]
+    environment:
+      MONGODB_URI: ${INVENTORY_MONGODB_URI:-mongodb://inventory-mongodb:27017/inventory?serverSelectionTimeoutMS=3000}
+    depends_on:
+      inventory-mongodb: { condition: service_healthy }
+    healthcheck:
+      <<: *app-health
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8082/actuator/health"]
+  order-mongodb:
+    <<: *mongo
+    volumes: [order-data:/data/db]
+  dmq-mongodb:
+    <<: *mongo
+    volumes: [broker-data:/data/db]
+  inventory-mongodb:
+    <<: *mongo
+    volumes: [inventory-data:/data/db]
+
+networks:
+  dmq:
+volumes:
+  order-data:
+  broker-data:
+  inventory-data:
