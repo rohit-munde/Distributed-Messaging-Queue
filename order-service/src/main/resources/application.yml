@@ -14,3 +14,6 @@ management:
   endpoint:
     health:
       show-components: always
+dmq:
+  broker:
+    base-url: ${DMQ_BROKER_URL:http://localhost:8080}
