@@ -1,6 +1,6 @@
 export type Model = 'point-to-point' | 'publish-subscribe'
 export type DeliveryStatus = 'pending' | 'in-flight' | 'acknowledged' | 'failed'
-export type Result = 'processed' | 'duplicate' | 'insufficient-stock' | 'simulated-failure'
+export type Result = 'processed' | 'duplicate' | 'insufficient-stock' | 'simulated-failure' | 'unknown-product' | 'invalid-order-event'
 
 export interface Product { id: string; name: string; price: number }
 export interface OrderInput { productId: string; quantity: number }

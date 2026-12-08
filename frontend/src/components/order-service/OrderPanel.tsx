@@ -7,7 +7,7 @@ import type { OrderEvent, PlaygroundApi } from '../../types/contracts'
 
 const money = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 })
 
-export function OrderPanel({api, interval}: {api: PlaygroundApi['order']; interval: number}) {
+export function OrderPanel({api, interval, live}: {api: PlaygroundApi['order']; interval: number; live: boolean}) {
   const {data, readError, actionError, busy, act} = usePanel(api.read, interval)
   const [quantities, setQuantities] = useState<Record<string, string>>({})
   const [count, setCount] = useState('10')
@@ -27,7 +27,7 @@ export function OrderPanel({api, interval}: {api: PlaygroundApi['order']; interv
           <Button size="sm" type="submit" disabled={disabled}><Plus />Place Order</Button>
         </form>)}</div>
       </Section>
-      <Section title="Bulk Order Generator">
+      {!live && <Section title="Bulk Order Generator">
         <div className="list-card generator">
           <form onSubmit={e => { e.preventDefault(); void act(() => api.bulk(Number(count))) }}>
             <label htmlFor="bulk-count">Number of orders</label>
@@ -40,7 +40,7 @@ export function OrderPanel({api, interval}: {api: PlaygroundApi['order']; interv
             <Button type="submit" variant="outline" disabled={disabled}>{data.producer.running ? <><Square /> Stop automatic</> : <><Play /> Start automatic</>}</Button>
           </form>
         </div>
-      </Section>
+      </Section>}
       <Section title="Producer Statistics"><Metrics columns={3} values={[['Orders generated', data.metrics.generated], ['Messages published', data.metrics.published], ['Failed publishes', data.metrics.failed]]} /></Section>
       <Section title="Recent Orders">
         <Table headers={['Order ID', 'Product', 'Qty', 'Time', 'Publish']} empty={data.orders.length ? undefined : 'Place an order to see publishing activity.'}>
