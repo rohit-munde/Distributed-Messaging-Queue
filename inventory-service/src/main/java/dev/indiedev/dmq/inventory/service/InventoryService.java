@@ -2,19 +2,17 @@ package dev.indiedev.dmq.inventory.service;
 
 import dev.indiedev.dmq.inventory.enums.Result;
 import dev.indiedev.dmq.inventory.model.InventoryItem;
-import org.springframework.boot.ApplicationArguments;
-import org.springframework.boot.ApplicationRunner;
+import jakarta.annotation.PostConstruct;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.stereotype.Service;
 
-import java.util.HashSet;
+import java.util.List;
 
 @Service
-public class InventoryService implements ApplicationRunner {
-
+public class InventoryService {
 
     private final MongoTemplate mongoTemplate;
 
@@ -23,26 +21,31 @@ public class InventoryService implements ApplicationRunner {
         this.mongoTemplate = mongoTemplate;
     }
 
-    @Override
-    public void run(ApplicationArguments args) throws Exception {
-        seed();
+    @PostConstruct
+    public void seed() {
+        seed("P-1001", "Mechanical Keyboard", 100);
+        seed("P001", "iPhone 17", 1000);
+        seed("P002", "MacBook Pro", 500);
+        seed("P003", "AirPods Pro", 2000);
+        seed("P004", "Apple Watch", 800);
+        seed("P005", "iPad Pro", 600);
     }
 
-    public void seed() {
-        Query query = Query.query(Criteria.where("productId").is("P-1001"));
+    private void seed(String productId, String name, int quantity) {
+        Query query = Query.query(Criteria.where("productId").is(productId));
         Update update = new Update()
-                .setOnInsert("productId", "P-1001")
-                .setOnInsert("name", "Mechanical Keyboard")
-                .setOnInsert("initialQuantity", 100)
-                .setOnInsert("availableQuantity", 100)
-                .setOnInsert("processedOrderIds", new HashSet<String>());
+                .setOnInsert("productId", productId)
+                .setOnInsert("name", name)
+                .setOnInsert("initialQuantity", quantity)
+                .setOnInsert("availableQuantity", quantity)
+                .setOnInsert("processedOrderIds", List.of());
 
         mongoTemplate.upsert(query, update, InventoryItem.class);
     }
 
     public Result deductStock(String orderId, String productId, int quantity) {
         // One atomic update: only matches if the product exists, has enough stock,
-        //        // and hasn't already processed this order. Safe under concurrent/duplicate requests.
+        // and hasn't already processed this order. Safe under concurrent/duplicate requests.
         Query query = Query.query(Criteria.where("productId").is(productId)
                 .and("availableQuantity").gte(quantity)
                 .and("processedOrderIds").ne(orderId));

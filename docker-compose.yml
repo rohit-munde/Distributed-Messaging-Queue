@@ -38,6 +38,7 @@ services:
     ports: ["127.0.0.1:${ORDER_PORT:-8081}:8081"]
     environment:
       MONGODB_URI: ${ORDER_MONGODB_URI:-mongodb://order-mongodb:27017/orders?serverSelectionTimeoutMS=3000}
+      DMQ_BROKER_URL: ${DMQ_BROKER_URL:-http://dmq-broker:8080}
     depends_on:
       order-mongodb: { condition: service_healthy }
     healthcheck:
@@ -60,6 +61,7 @@ services:
     ports: ["127.0.0.1:${INVENTORY_PORT:-8082}:8082"]
     environment:
       MONGODB_URI: ${INVENTORY_MONGODB_URI:-mongodb://inventory-mongodb:27017/inventory?serverSelectionTimeoutMS=3000}
+      DMQ_BROKER_URL: ${DMQ_BROKER_URL:-http://dmq-broker:8080}
     depends_on:
       inventory-mongodb: { condition: service_healthy }
     healthcheck:

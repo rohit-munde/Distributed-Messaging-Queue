@@ -11,6 +11,9 @@ public record BrokerMessage(
         String eventType,
         String key,
         Map<String, Object> payload,
-        Instant publishedAt
+        Instant publishedAt,
+        String deliveryStatus,
+        String consumerId,
+        String failureReason
 ) {
 }

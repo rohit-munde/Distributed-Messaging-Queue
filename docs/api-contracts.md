@@ -60,7 +60,7 @@ Prices are fictional whole INR values. The catalogue contains the five demo prod
 | POST `/api/v1/deliveries/{deliveryId}/ack` | `{"consumerId":"inventory-01"}` | 200 `{"status":"acknowledged"}` | 404 unknown delivery, 409 wrong owner or state |
 | POST `/api/v1/deliveries/{deliveryId}/fail` | `{"consumerId":"inventory-01","reason":"insufficient-stock"}` | 200 `{"status":"failed"}` | 404 unknown delivery, 409 wrong owner or state |
 
-Models are `point-to-point` and `publish-subscribe`. Changes affect future publications. For initial implementation, use one active topic named `orders`. Message payloads are opaque JSON. Message metrics count envelopes, and delivery metrics count destination obligations. Rate counts publications in the trailing second. Active consumers counts distinct worker IDs currently listening.
+Models are `point-to-point` and `publish-subscribe`. Changes affect future publications. For initial implementation, use one active topic named `orders`. Message payloads are opaque JSON. Message metrics count envelopes, and delivery metrics count destination obligations. Rate counts publications in the trailing second. The initial broker reports distinct worker IDs holding in-flight deliveries. Worker presence tracking is a later capability.
 
 ```json
 {
@@ -81,6 +81,10 @@ Models are `point-to-point` and `publish-subscribe`. Changes affect future publi
 ```
 
 The playground’s optional subscriber labels describe configured roles. The broker engine should route by subscription identity and may expose an opaque display label independently of processing semantics. Delivery states are `pending`, `in-flight`, `acknowledged`, and `failed`. A selected delivery can include `consumerId`, `result`, and Unix millisecond timestamps `startedAt`, `dueAt`, and `completedAt`. The failure reason can be carried as opaque consumer metadata.
+
+### Implemented Point-to-Point delivery
+
+The initial broker stores one delivery per message. The claim request requires `topic` and `consumerId`, and the delivery ID is the message ID. An empty claim returns 204. The acknowledgement and failure endpoints return the corresponding `status`. A worker can repeat the same completion request. Subscriber groups, claim expiry, and retries are later milestones.
 
 ## Inventory Service · 8082
 
@@ -103,4 +107,4 @@ Delay is milliseconds (0–10,000) and failure probability is percentage points 
 }
 ```
 
-Processing results are `processed`, `duplicate`, `insufficient-stock`, and `simulated-failure`. Return all five inventory products and use newest-first bounded lists for live history, recent orders, and messages.
+Processing results include `processed`, `duplicate`, `insufficient-stock`, `unknown-product`, and `invalid-order-event`. Mock Mode can also report `simulated-failure`. Inventory history records broker deliveries from this version onward, while stock includes earlier deductions. Return all five inventory products and use newest-first bounded lists for live history, recent orders, and messages.

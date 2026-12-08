@@ -2,6 +2,7 @@ package dev.indiedev.dmq.order.controller;
 
 import dev.indiedev.dmq.order.model.CreateOrderRequest;
 import dev.indiedev.dmq.order.model.Order;
+import dev.indiedev.dmq.order.model.Product;
 import dev.indiedev.dmq.order.repository.OrderRepository;
 import dev.indiedev.dmq.order.service.BrokerClient;
 import jakarta.validation.Valid;
@@ -16,15 +17,11 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Instant;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/orders")
 public class OrderController {
-
-    private static final Set<String> PRODUCT_IDS =
-            Set.of("P001", "P002", "P003", "P004", "P005");
 
     private final OrderRepository orders;
     private final BrokerClient broker;
@@ -38,7 +35,7 @@ public class OrderController {
     public ResponseEntity<Order> create(
             @Valid @RequestBody CreateOrderRequest request
     ) {
-        if (!PRODUCT_IDS.contains(request.productId())) {
+        if (Product.CATALOGUE.stream().noneMatch(product -> product.id().equals(request.productId()))) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Unknown product");
         }
 

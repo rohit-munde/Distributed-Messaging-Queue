@@ -1,11 +1,13 @@
 package dev.indiedev.dmq.broker.model;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import java.util.Map;
 
 public record PublishMessageEvent(
-        String topic,
-        String eventType,
+        @NotBlank String topic,
+        @NotBlank String eventType,
         String key,
-        Map<String, Object> payload
+        @NotNull Map<String, Object> payload
 ) {
 }

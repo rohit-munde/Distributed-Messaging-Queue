@@ -14,3 +14,10 @@ management:
   endpoint:
     health:
       show-components: always
+dmq:
+  broker:
+    base-url: ${DMQ_BROKER_URL:http://localhost:8080}
+  consumer:
+    enabled: ${DMQ_CONSUMER_ENABLED:true}
+    id: ${DMQ_CONSUMER_ID:inventory-01}
+    poll-delay-ms: ${DMQ_CONSUMER_POLL_DELAY_MS:1000}

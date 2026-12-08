@@ -72,19 +72,31 @@ Mock Mode uses a sequential delivery worker, with terminal failures and processi
 
 ## Integrate live services
 
-Choose **Live Backend Mode** in the header. Each service polls independently and reports its own connection or capability status. The initial scaffolds expose only Actuator health. Implement each service’s proposed playground snapshot and relevant controls as the series progresses.
+Choose **Live Backend Mode** in the header. Each service polls independently and reports its own connection or capability status. Each panel loads its live snapshot from `GET /api/v1/playground`. Place Order works in Live Backend Mode. Bulk generation, automatic generation, and broker and consumer configuration are currently available in Mock Mode.
 
 The frontend reads `VITE_DEFAULT_MODE` (`mock` or `live`) and `VITE_ORDER_URL`, `VITE_BROKER_URL`, `VITE_INVENTORY_URL`. With Compose, Nginx proxies the default `/backend/{order,broker,inventory}` paths to the services. Vite serves the same paths in development and preview. Put Vite settings in `frontend/.env.local` when developing outside Compose. Set `ORDER_PROXY_TARGET`, `BROKER_PROXY_TARGET`, and `INVENTORY_PROXY_TARGET` there to change Vite’s upstreams. Configure CORS on the corresponding backend if you choose direct cross-origin URLs. Rebuild the frontend container after changing build-time variables.
+
+### Verify the live delivery flow
+
+Order Service, DMQ Broker, and Inventory Service can now run one orders delivery end to end. With the services running, submit a real order and check its event ID in MongoDB.
+
+```sh
+curl -fsS http://localhost:8081/api/v1/orders \
+  -H 'Content-Type: application/json' \
+  -d '{"productId":"P001","quantity":2}'
+```
+
+The order reports publication status. Inventory polls the broker, deducts stock, and reports acknowledgement or failure separately. Check `dmq.brokerMessage` for `deliveryStatus` and `inventory.inventoryItem` for the stock count. For local IntelliJ runs, point each service’s `MONGODB_URI` at its own database. `DMQ_BROKER_URL` defaults to `http://localhost:8080` outside Compose. Set `DMQ_CONSUMER_ENABLED=false` to pause automatic claims while testing endpoints manually.
 
 ## Repository and status
 
 | Path | Implementation |
 | --- | --- |
-| `order-service/` | Independent Spring Boot producer scaffold |
-| `dmq-broker/` | Independent Spring Boot broker scaffold |
-| `inventory-service/` | Independent Spring Boot consumer scaffold |
+| `order-service/` | Spring Boot producer with single-order publishing |
+| `dmq-broker/` | Spring Boot broker with persisted messages and Point-to-Point delivery |
+| `inventory-service/` | Spring Boot consumer with atomic stock deduction |
 | `frontend/` | React, TypeScript, Vite, Tailwind CSS, local shadcn-style UI primitives, Geist, and Lucide |
 | `docker-compose.yml` | Seven-service development stack |
 | `docs/` | Architecture, proposed REST contracts, and streaming roadmap |
 
-The Java projects use Spring Boot 3.5, Maven, Spring Web, MongoDB, Validation, Actuator, JUnit 5, and Mockito. Order creation, the messaging engine, and inventory processing are planned live-stream work. See [architecture](docs/architecture.md), [API contracts](docs/api-contracts.md), and the [implementation roadmap](docs/implementation-roadmap.md).
+The Java projects use Spring Boot 3.5, Maven, Spring Web, MongoDB, Validation, Actuator, JUnit 5, and Mockito. Live runtime controls, claim recovery, and distributed broker capabilities are planned live-stream work. See [architecture](docs/architecture.md), [API contracts](docs/api-contracts.md), and the [implementation roadmap](docs/implementation-roadmap.md).

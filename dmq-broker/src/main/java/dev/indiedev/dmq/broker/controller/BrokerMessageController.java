@@ -9,7 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.Instant;
@@ -25,14 +25,17 @@ public class BrokerMessageController {
     }
 
     @PostMapping
-    public ResponseEntity<PublishMessageResponse> publish(@Valid PublishMessageEvent request) {
+    public ResponseEntity<PublishMessageResponse> publish(@Valid @RequestBody PublishMessageEvent request) {
         BrokerMessage message = new BrokerMessage(
                 null,
                 request.topic(),
                 request.eventType(),
                 request.key(),
                 request.payload(),
-                Instant.now()
+                Instant.now(),
+                "pending",
+                null,
+                null
         );
 
         BrokerMessage saved = repository.insert(message);
