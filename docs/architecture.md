@@ -12,6 +12,4 @@ MongoDB is a teaching simplification for message persistence. The initial deploy
 
 ## Frontend data sources
 
-The panel components use the service ports in `frontend/src/types/contracts.ts`. The local simulator and HTTP services implement the same interface. Each panel polls its own source and keeps local UI state. The polling hook can be replaced by a subscription when streaming updates are introduced.
-
-The simulation stores versioned browser state. Each publication records the model and destination groups at the time of publication. One logical worker advances a pending delivery to in flight and later to an acknowledged or failed result. Pause suspends all demo deliveries, and resume continues pending work. No backend endpoints participate in mock execution.
+Each dashboard panel polls its own backend over HTTP, using the response types in `frontend/src/types/contracts.ts`. The polling hook reports connection errors per panel and can support a subscription later.

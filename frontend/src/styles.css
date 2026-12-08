@@ -13,14 +13,11 @@ button:not(:disabled) { cursor: pointer; }
 :focus-visible { outline: 2px solid #171717; outline-offset: 2px; }
 .app { height: 100dvh; display: flex; flex-direction: column; }
 .topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 15px 24px; border-bottom: 1px solid #e5e5e5; }
-.brand, .top-actions, .mode-switch { display: flex; align-items: center; gap: 8px; }
+.brand { display: flex; align-items: center; gap: 8px; }
 .brand { gap: 12px; }
 .brand-icon { display: grid; place-items: center; background: #171717; color: white; border-radius: 6px; width: 42px; height: 42px; }
 h1 { font-size: 19px; font-weight: 680; letter-spacing: -.035em; line-height: 1.25; }
 .brand p, .caption { color: #737373; font-size: 12px; }
-.mode-switch { gap: 3px; padding: 3px; background: #fafafa; border: 1px solid #e5e5e5; border-radius: 6px; }
-.mode-switch button { border-color: transparent; }
-.mode-note { padding: 9px 24px; font-size: 12px; color: #525252; background: #fafafa; border-bottom: 1px solid #e5e5e5; }
 .workspace { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 4fr) minmax(0, 3fr); min-height: 0; flex: 1; }
 .panel { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 .panel + .panel { border-left: 1px solid #e5e5e5; }
@@ -41,9 +38,7 @@ h3 { font-size: 13px; font-weight: 660; }
 .row-title, .stock-top { font-size: 13px; font-weight: 600; }
 input { min-width: 0; width: 100%; height: 28px; padding: 0 7px; border: 1px solid #d4d4d4; border-radius: 5px; background: white; font-size: 12px; }
 input:disabled { background: #fafafa; color: #737373; }
-.generator { padding: 8px 10px; display: grid; gap: 7px; }
-.generator form { display: grid; grid-template-columns: minmax(0, 1fr) 54px minmax(110px, auto); align-items: center; gap: 7px; }
-.generator label, .controls label, .runtime-row { font-size: 12px; }
+.runtime-row { font-size: 12px; }
 .metrics { display: grid; gap: 6px; }
 .metrics div { background: #fafafa; border: 1px solid #e5e5e5; border-radius: 6px; padding: 8px; }
 .metrics dt { color: #666; font-size: 11px; line-height: 1.2; min-height: 2.4em; display: flex; align-items: center; }
@@ -51,7 +46,6 @@ input:disabled { background: #fafafa; color: #737373; }
 .runtime { padding: 8px 10px; }
 .runtime-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .runtime-row + .runtime-row { margin-top: 7px; }
-.segmented { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
 .badge { display: inline-block; border-radius: 4px; background: #f5f5f5; border: 1px solid #e5e5e5; padding: 1px 5px; font-size: 10px; white-space: nowrap; }
 .badge-failed { border-color: #a3a3a3; color: #171717; font-weight: 650; }
 .flow { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1.2fr) auto minmax(0,1fr); align-items: center; gap: 5px; }
@@ -79,9 +73,6 @@ td:first-child, td:nth-last-child(2) { white-space: nowrap; }
 .stock-track span { display: block; background: #525252; height: 100%; border-radius: 4px; transition: width 220ms ease; }
 .stock-change { animation: stock-change 350ms ease-out; }
 @keyframes stock-change { from { background-color: #d4d4d4; } to { background-color: transparent; } }
-.controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 8px; gap: 7px 9px; }
-.controls input { display: block; margin-top: 3px; }
-.controls button { justify-self: start; }
 .feedback { border: 1px solid #a3a3a3; border-radius: 5px; padding: 9px; margin: 0 0 12px; font-size: 12px; background: #fafafa; }
 .inspector { margin: auto; width: min(650px, calc(100vw - 32px)); max-height: 85dvh; border: 1px solid #d4d4d4; border-radius: 6px; color: #171717; }
 .inspector::backdrop { background: rgb(0 0 0 / .28); }
@@ -101,16 +92,13 @@ td:first-child, td:nth-last-child(2) { white-space: nowrap; }
 @media (max-width: 1050px) {
   .panel-body { padding: 10px; }
   .panel-heading { padding: 10px; }
-  .product-row, .generator form { gap: 4px; }
+  .product-row { gap: 4px; }
   .product-row { grid-template-columns: minmax(0, 1fr) 42px auto; }
-  .generator form { grid-template-columns: minmax(0, 1fr) 42px auto; }
   .metrics div { padding: 5px; }
 }
 @media (max-width: 850px) {
   .app { height: auto; }
   .topbar { align-items: flex-start; flex-wrap: wrap; padding: 12px; }
-  .top-actions { flex-wrap: wrap; }
-  .mode-note { padding-inline: 12px; }
   .workspace { grid-template-columns: 1fr; }
   .panel + .panel { border-left: 0; border-top: 1px solid #e5e5e5; }
   .panel-body { overflow: visible; }

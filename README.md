@@ -39,7 +39,7 @@ Ports bind to loopback, with port 3000 available for the OBS overlay. Three priv
 
 ## Develop locally
 
-Use Java 21 and Node.js 22. Run the frontend independently of the services in Mock Mode.
+Use Java 21 and Node.js 22. Start the backends to populate the live dashboard.
 
 ```sh
 cd frontend
@@ -60,21 +60,11 @@ MONGODB_URI=mongodb://localhost:27017/orders ./mvnw spring-boot:run
 
 Use the same commands in `dmq-broker` and `inventory-service` with their own URIs. Windows includes `mvnw.cmd`. The startup tests load Spring; Actuator verifies the database connection at runtime. Compose can also run the database and backend services while the frontend runs in Vite. Start that subset with `docker compose up --build -d order-service dmq-broker inventory-service`.
 
-## Run a mock demo
-
-1. Place an order or generate a batch. Open an order ID to inspect the event or a message ID to inspect delivery attempts and the payload.
-2. Pause the consumer, generate more orders, and watch the pending count increase. Resume to drain the queue and update stock.
-3. Select **Publish-Subscribe** before placing another order. Its three deliveries go to inventory, notification, and audit. Only the inventory delivery changes stock.
-4. Set the failure probability to 100% and apply settings to demonstrate a failed attempt. Order more units than are available to see the insufficient-stock result. Use a zero failure probability for that stock demonstration.
-5. Use **Reset Demo** to clear the simulated data and configuration. The demo persists in browser storage, and automatic generation stops when you refresh or leave Mock Mode.
-
-Mock Mode uses a sequential delivery worker, with terminal failures and processing delay applied per delivery. Point-to-Point creates a single inventory delivery and uses the configured inventory worker ID. Changing the model or inventory group applies to future publications. Existing deliveries keep their original routing. The panels show the latest 50 records while counters include all simulated activity since reset. Local storage is scoped to the browser origin. Desktop panels scroll independently.
-
 ## Integrate live services
 
-Choose **Live Backend Mode** in the header. Each service polls independently and reports its own connection or capability status. Each panel loads its live snapshot from `GET /api/v1/playground`. Place Order works in Live Backend Mode. Bulk generation, automatic generation, and broker and consumer configuration are currently available in Mock Mode.
+The playground opens directly to the live dashboard. Each panel polls its own `GET /api/v1/playground` endpoint and reports connection errors independently. Use **Place Order** to submit a real order.
 
-The frontend reads `VITE_DEFAULT_MODE` (`mock` or `live`) and `VITE_ORDER_URL`, `VITE_BROKER_URL`, `VITE_INVENTORY_URL`. With Compose, Nginx proxies the default `/backend/{order,broker,inventory}` paths to the services. Vite serves the same paths in development and preview. Put Vite settings in `frontend/.env.local` when developing outside Compose. Set `ORDER_PROXY_TARGET`, `BROKER_PROXY_TARGET`, and `INVENTORY_PROXY_TARGET` there to change Vite’s upstreams. Configure CORS on the corresponding backend if you choose direct cross-origin URLs. Rebuild the frontend container after changing build-time variables.
+The frontend reads `VITE_ORDER_URL`, `VITE_BROKER_URL`, `VITE_INVENTORY_URL`. With Compose, Nginx proxies the default `/backend/{order,broker,inventory}` paths to the services. Vite serves the same paths in development and preview. Put Vite settings in `frontend/.env.local` when developing outside Compose. Set `ORDER_PROXY_TARGET`, `BROKER_PROXY_TARGET`, and `INVENTORY_PROXY_TARGET` there to change Vite’s upstreams. Configure CORS on the corresponding backend if you choose direct cross-origin URLs. Rebuild the frontend container after changing build-time variables.
 
 ### Verify the live delivery flow
 

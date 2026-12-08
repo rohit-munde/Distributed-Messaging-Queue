@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Box, Play, Plus, Square } from 'lucide-react'
+import { Box, Plus } from 'lucide-react'
 import { Button } from '../ui/button'
 import { DetailsLink, ErrorText, Inspector, Metrics, Panel, Section, Table, time } from '../ui/dashboard'
 import { usePanel } from '../../hooks/usePanel'
@@ -7,11 +7,9 @@ import type { OrderEvent, PlaygroundApi } from '../../types/contracts'
 
 const money = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 })
 
-export function OrderPanel({api, interval, live}: {api: PlaygroundApi['order']; interval: number; live: boolean}) {
+export function OrderPanel({api, interval}: {api: PlaygroundApi['order']; interval: number}) {
   const {data, readError, actionError, busy, act} = usePanel(api.read, interval)
   const [quantities, setQuantities] = useState<Record<string, string>>({})
-  const [count, setCount] = useState('10')
-  const [rate, setRate] = useState('')
   const [inspect, setInspect] = useState<OrderEvent>()
   const disabled = busy || !!readError
   return <Panel title="Order Service" label="01 — PRODUCER" icon={<Box />} state={readError ? 'Unavailable' : data?.producer.running ? 'Generating' : data ? 'Ready' : 'Connecting'}>
@@ -27,20 +25,6 @@ export function OrderPanel({api, interval, live}: {api: PlaygroundApi['order']; 
           <Button size="sm" type="submit" disabled={disabled}><Plus />Place Order</Button>
         </form>)}</div>
       </Section>
-      {!live && <Section title="Bulk Order Generator">
-        <div className="list-card generator">
-          <form onSubmit={e => { e.preventDefault(); void act(() => api.bulk(Number(count))) }}>
-            <label htmlFor="bulk-count">Number of orders</label>
-            <input id="bulk-count" type="number" min="1" max="250" required value={count} onChange={e => setCount(e.target.value)} />
-            <Button type="submit" disabled={disabled}>Generate Orders</Button>
-          </form>
-          <form onSubmit={e => { e.preventDefault(); void act(() => api.configure({ running: !data.producer.running, rate: Number(rate || data.producer.rate) })) }}>
-            <label htmlFor="order-rate">Orders per second</label>
-            <input id="order-rate" type="number" min="1" max="10" required disabled={data.producer.running} value={rate || data.producer.rate} onChange={e => setRate(e.target.value)} />
-            <Button type="submit" variant="outline" disabled={disabled}>{data.producer.running ? <><Square /> Stop automatic</> : <><Play /> Start automatic</>}</Button>
-          </form>
-        </div>
-      </Section>}
       <Section title="Producer Statistics"><Metrics columns={3} values={[['Orders generated', data.metrics.generated], ['Messages published', data.metrics.published], ['Failed publishes', data.metrics.failed]]} /></Section>
       <Section title="Recent Orders">
         <Table headers={['Order ID', 'Product', 'Qty', 'Time', 'Publish']} empty={data.orders.length ? undefined : 'Place an order to see publishing activity.'}>

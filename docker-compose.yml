@@ -23,7 +23,6 @@ services:
     build:
       context: ./frontend
       args:
-        VITE_DEFAULT_MODE: ${VITE_DEFAULT_MODE:-mock}
         VITE_ORDER_URL: ${VITE_ORDER_URL:-/backend/order}
         VITE_BROKER_URL: ${VITE_BROKER_URL:-/backend/broker}
         VITE_INVENTORY_URL: ${VITE_INVENTORY_URL:-/backend/inventory}

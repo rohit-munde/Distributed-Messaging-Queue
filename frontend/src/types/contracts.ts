@@ -1,6 +1,6 @@
 export type Model = 'point-to-point' | 'publish-subscribe'
 export type DeliveryStatus = 'pending' | 'in-flight' | 'acknowledged' | 'failed'
-export type Result = 'processed' | 'duplicate' | 'insufficient-stock' | 'simulated-failure' | 'unknown-product' | 'invalid-order-event'
+export type Result = 'processed' | 'duplicate' | 'insufficient-stock' | 'unknown-product' | 'invalid-order-event'
 
 export interface Product { id: string; name: string; price: number }
 export interface OrderInput { productId: string; quantity: number }
@@ -62,7 +62,7 @@ export interface InventoryView {
   history: (OrderInput & { orderId: string; product: string; result: Result; timestamp: string })[]
 }
 export interface PlaygroundApi {
-  order: { read: () => Promise<OrderView>; place: (input: OrderInput) => Promise<void>; bulk: (count: number) => Promise<void>; configure: (config: ProducerConfig) => Promise<void> }
-  broker: { read: () => Promise<BrokerView>; configure: (model: Model) => Promise<void> }
-  inventory: { read: () => Promise<InventoryView>; configure: (config: ConsumerConfig) => Promise<void> }
+  order: { read: () => Promise<OrderView>; place: (input: OrderInput) => Promise<void> }
+  broker: { read: () => Promise<BrokerView> }
+  inventory: { read: () => Promise<InventoryView> }
 }

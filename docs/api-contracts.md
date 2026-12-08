@@ -107,4 +107,4 @@ Delay is milliseconds (0–10,000) and failure probability is percentage points 
 }
 ```
 
-Processing results include `processed`, `duplicate`, `insufficient-stock`, `unknown-product`, and `invalid-order-event`. Mock Mode can also report `simulated-failure`. Inventory history records broker deliveries from this version onward, while stock includes earlier deductions. Return all five inventory products and use newest-first bounded lists for live history, recent orders, and messages.
+Processing results include `processed`, `duplicate`, `insufficient-stock`, `unknown-product`, and `invalid-order-event`. Inventory history records broker deliveries from this version onward, while stock includes earlier deductions. Return all five inventory products and use newest-first bounded lists for live history, recent orders, and messages.
