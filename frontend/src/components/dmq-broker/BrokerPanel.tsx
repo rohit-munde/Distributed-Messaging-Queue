@@ -16,7 +16,7 @@ function status(message: Message) {
   return 'Failed'
 }
 
-export function BrokerPanel({api, interval}: {api: PlaygroundApi['broker']; interval: number}) {
+export function BrokerPanel({api, interval, live}: {api: PlaygroundApi['broker']; interval: number; live: boolean}) {
   const {data, readError, actionError, busy, act} = usePanel(api.read, interval)
   const [selected, setSelected] = useState<Message>()
   const inspect = data?.messages.find(m => m.id === selected?.id) ?? selected
@@ -27,14 +27,14 @@ export function BrokerPanel({api, interval}: {api: PlaygroundApi['broker']; inte
       <Section title="Runtime Configuration">
         <div className="list-card runtime">
           <div className="runtime-row"><span>Messaging model</span><div className="segmented" role="group" aria-label="Messaging model">
-            {models.map(([key, label]) => <Button key={key} size="sm" variant={data.model === key ? 'default' : 'outline'} aria-pressed={data.model === key} disabled={busy || !!readError} onClick={() => configure(key)}>{label}</Button>)}
+            {live ? <span className="badge">{models.find(([key]) => key === data.model)?.[1]}</span> : models.map(([key, label]) => <Button key={key} size="sm" variant={data.model === key ? 'default' : 'outline'} aria-pressed={data.model === key} disabled={busy || !!readError} onClick={() => configure(key)}>{label}</Button>)}
           </div></div>
           <div className="runtime-row"><span>Active topic</span><code className="badge">{data.topic}</code></div>
         </div>
       </Section>
       <Section title="Broker Statistics">
         <Metrics columns={4} values={[
-          ['Published messages', data.metrics.published], ['Persisted messages', data.metrics.persisted], ['Messages per second', data.metrics.rate], ['Active consumers', data.metrics.activeConsumers],
+          ['Published messages', data.metrics.published], ['Persisted messages', data.metrics.persisted], ['Messages per second', data.metrics.rate], [live ? 'Consumers with in-flight work' : 'Active consumers', data.metrics.activeConsumers],
           ['Pending deliveries', data.metrics.pending], ['In-flight deliveries', data.metrics.inFlight], ['Acknowledged deliveries', data.metrics.acknowledged], ['Failed deliveries', data.metrics.failed],
         ]} />
       </Section>
@@ -54,7 +54,7 @@ export function BrokerPanel({api, interval}: {api: PlaygroundApi['broker']; inte
       </Section>
       <Section title="Consumer Groups" extra={<span className="caption">{data.groups.length} {data.groups.length === 1 ? 'group' : 'groups'}</span>}>
         <div className="list-card">{data.groups.length === 0 && <p className="empty">No consumer groups reported.</p>}
-          {data.groups.map(group => <div className="group-row" key={group.name}><Radio size={14} /><strong>{group.name}</strong><span className="caption">{group.consumers.join(', ') || 'No active consumers'}</span></div>)}
+          {data.groups.map(group => <div className="group-row" key={group.name}><Radio size={14} /><strong>{group.name}</strong><span className="caption">{group.consumers.join(', ') || (live ? 'No in-flight consumers' : 'No active consumers')}</span></div>)}
         </div>
       </Section>
     </>}

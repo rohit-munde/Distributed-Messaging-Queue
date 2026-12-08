@@ -52,9 +52,9 @@ export function App() {
     </header>
     <div className="mode-note" role="status">{mode === 'mock' ? warning || 'Mock Mode · Orders, deliveries, and inventory are simulated in this browser.' : 'Live Backend Mode · Each panel polls its backend independently.'}</div>
     <main className="workspace" key={`${mode}-${revision}`}>
-      <OrderPanel api={api.order} interval={interval} />
-      <BrokerPanel api={api.broker} interval={interval} />
-      <InventoryPanel api={api.inventory} interval={interval} />
+      <OrderPanel api={api.order} interval={interval} live={mode === 'live'} />
+      <BrokerPanel api={api.broker} interval={interval} live={mode === 'live'} />
+      <InventoryPanel api={api.inventory} interval={interval} live={mode === 'live'} />
     </main>
   </div>
 }

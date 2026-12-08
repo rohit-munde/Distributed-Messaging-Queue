@@ -7,9 +7,10 @@ import type { ConsumerConfig, PlaygroundApi, Result } from '../../types/contract
 
 const results: Record<Result, string> = {
   processed: 'Processed', duplicate: 'Duplicate', 'insufficient-stock': 'Insufficient stock', 'simulated-failure': 'Simulated failure',
+  'unknown-product': 'Unknown product', 'invalid-order-event': 'Invalid order event',
 }
 
-export function InventoryPanel({api, interval}: {api: PlaygroundApi['inventory']; interval: number}) {
+export function InventoryPanel({api, interval, live}: {api: PlaygroundApi['inventory']; interval: number; live: boolean}) {
   const {data, readError, actionError, busy, act} = usePanel(api.read, interval)
   const [draft, setDraft] = useState<Partial<Record<'id' | 'group' | 'delay' | 'failureProbability', string>>>({})
   const disabled = busy || !!readError
@@ -24,7 +25,7 @@ export function InventoryPanel({api, interval}: {api: PlaygroundApi['inventory']
           <div className="caption">{item.sold.toLocaleString()} sold</div>
         </div>)}</div>
       </Section>
-      <Section title="Consumer Controls" extra={<Button size="sm" variant="outline" disabled={disabled} onClick={() => save({...data.consumer, paused: !data.consumer.paused})}>{data.consumer.paused ? <><Play /> Resume</> : <><Pause /> Pause</>}</Button>}>
+      {live ? <Section title="Consumer"><p className="caption">{data.consumer.id} · {data.consumer.group}</p></Section> : <Section title="Consumer Controls" extra={<Button size="sm" variant="outline" disabled={disabled} onClick={() => save({...data.consumer, paused: !data.consumer.paused})}>{data.consumer.paused ? <><Play /> Resume</> : <><Pause /> Pause</>}</Button>}>
         <form className="controls list-card" onSubmit={e => {
           e.preventDefault()
           save({
@@ -38,13 +39,13 @@ export function InventoryPanel({api, interval}: {api: PlaygroundApi['inventory']
           <label>Consumer group<input required maxLength={40} value={draft.group ?? data.consumer.group} onChange={e => setDraft({...draft, group: e.target.value})} /></label>
           <Button type="submit" size="sm" disabled={disabled}>Apply settings</Button>
         </form>
-      </Section>
+      </Section>}
       <Section title="Consumer Statistics">
         <Metrics columns={4} values={[['Received', data.metrics.received], ['Processed', data.metrics.processed], ['Failed attempts', data.metrics.failed], ['Acknowledged', data.metrics.acknowledged]]} />
       </Section>
       <Section title="Processing History">
         <Table headers={['Order ID', 'Product', 'Qty', 'Time', 'Result']} empty={data.history.length ? undefined : 'Processed orders will appear here.'}>
-          {data.history.map((h, index) => <tr key={`${h.orderId}-${h.timestamp}-${index}`}><td>{h.orderId}</td><td>{h.product}</td><td>{h.quantity}</td><td>{time(h.timestamp)}</td><td><span className={`badge ${h.result === 'insufficient-stock' || h.result === 'simulated-failure' ? 'badge-failed' : ''}`}>{results[h.result]}</span></td></tr>)}
+          {data.history.map((h, index) => <tr key={`${h.orderId}-${h.timestamp}-${index}`}><td>{h.orderId}</td><td>{h.product}</td><td>{h.quantity}</td><td>{time(h.timestamp)}</td><td><span className={`badge ${h.result !== 'processed' && h.result !== 'duplicate' ? 'badge-failed' : ''}`}>{results[h.result]}</span></td></tr>)}
         </Table>
       </Section>
     </>}
