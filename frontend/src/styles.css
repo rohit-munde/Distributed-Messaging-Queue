@@ -106,3 +106,11 @@ td:first-child, td:nth-last-child(2) { white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+.topbar, .levels { flex-wrap: wrap; }
+.levels { display: flex; gap: 4px; background: #f4f4f5; padding: 4px; border-radius: 9px; }
+.levels button { padding: 8px 13px; border-radius: 6px; font-size: 13px; font-weight: 600; }
+.levels [aria-pressed=true] { background: #18181b; color: white; }
+.lesson { padding: 12px 22px; background: #f2f7ff; border-bottom: 1px solid #dbe6fa; font-size: 13px; color: #193b72; }
+.lesson p { margin-top: 4px; color: #405573; }
+@media (min-width: 1000px) { .workspace.direct { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

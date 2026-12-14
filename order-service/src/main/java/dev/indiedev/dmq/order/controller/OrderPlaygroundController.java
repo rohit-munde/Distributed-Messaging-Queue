@@ -17,7 +17,13 @@ public class OrderPlaygroundController {
     }
 
     @GetMapping("/api/v1/playground")
-    public Snapshot snapshot() {
+    public Snapshot snapshot(@org.springframework.web.bind.annotation.RequestParam(required = false) String mode) {
+        if (mode != null) {
+            return new Snapshot(Product.CATALOGUE, new Producer(false, 0),
+                    new Metrics(orders.countByMode(mode), orders.countByModeAndPublishStatus(mode, "published"),
+                            orders.countByModeAndPublishStatus(mode, "failed")),
+                    orders.findTop50ByModeOrderByEventCreatedAtDescIdDesc(mode));
+        }
         return new Snapshot(Product.CATALOGUE, new Producer(false, 0),
                 new Metrics(orders.count(), orders.countByPublishStatus("published"),
                         orders.countByPublishStatus("failed")),

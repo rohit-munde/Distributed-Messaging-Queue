@@ -17,8 +17,10 @@ import org.springframework.web.bind.annotation.RestController;
 public class InventoryController {
 
     private final InventoryService inventoryService;
+    private final org.springframework.data.mongodb.core.MongoTemplate mongo;
 
-    public InventoryController(InventoryService inventoryService) {
+    public InventoryController(InventoryService inventoryService, org.springframework.data.mongodb.core.MongoTemplate mongo) {
+        this.mongo = mongo;
         this.inventoryService = inventoryService;
     }
 
@@ -27,6 +29,14 @@ public class InventoryController {
 
         Result result = inventoryService.deductStock(request.orderId(), request.productId(), request.quantity());
 
+        String outcome = switch (result) {
+            case DEDUCTED -> "processed";
+            case ALREADY_PROCESSED -> "duplicate";
+            case UNKNOWN_PRODUCT -> "unknown-product";
+            case INSUFFICIENT_STOCK -> "insufficient-stock";
+        };
+        mongo.save(new dev.indiedev.dmq.inventory.model.ProcessingAttempt("rest:" + request.orderId(),
+                request.orderId(), request.productId(), request.quantity(), outcome, java.time.Instant.now(), false));
         HttpStatus status = switch (result) {
             case DEDUCTED, ALREADY_PROCESSED -> HttpStatus.OK;
             case UNKNOWN_PRODUCT -> HttpStatus.NOT_FOUND;

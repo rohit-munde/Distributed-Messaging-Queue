@@ -1,3 +1,4 @@
+import type { Mode } from '../../App'
 import { Archive } from 'lucide-react'
 import { ErrorText, Metrics, Panel, Section, Table, time } from '../ui/dashboard'
 import { usePanel } from '../../hooks/usePanel'
@@ -8,9 +9,9 @@ const results: Record<Result, string> = {
   'unknown-product': 'Unknown product', 'invalid-order-event': 'Invalid order event',
 }
 
-export function InventoryPanel({api, interval}: {api: PlaygroundApi['inventory']; interval: number}) {
+export function InventoryPanel({api, interval, mode}: {mode: Mode; api: PlaygroundApi['inventory']; interval: number}) {
   const {data, readError} = usePanel(api.read, interval)
-  return <Panel title="Inventory Service" label="03 — CONSUMER" icon={<Archive />} state={readError ? 'Unavailable' : data?.consumer.paused ? 'Paused' : data ? 'Listening' : 'Connecting'}>
+  return <Panel title={mode === 'monolith' ? 'Local inventory' : 'Inventory Service'} label={mode === 'monolith' ? 'SAME APPLICATION' : 'SHARED STOCK · LEVELS 2–4'} icon={<Archive />} state={readError ? 'Unavailable' : data?.consumer.paused ? 'Paused' : data ? 'Ready' : 'Connecting'}>
     <ErrorText text={readError} />
     {!data ? !readError && <p className="empty">Connecting to Inventory Service…</p> : <>
       <Section title="Inventory" extra={<span className="caption">Available / initial</span>}>
@@ -20,15 +21,16 @@ export function InventoryPanel({api, interval}: {api: PlaygroundApi['inventory']
           <div className="caption">{item.sold.toLocaleString()} sold</div>
         </div>)}</div>
       </Section>
-      <Section title="Consumer"><p className="caption">{data.consumer.id} · {data.consumer.group}</p></Section>
-      <Section title="Consumer Statistics">
-        <Metrics columns={4} values={[['Received', data.metrics.received], ['Processed', data.metrics.processed], ['Failed attempts', data.metrics.failed], ['Acknowledged', data.metrics.acknowledged]]} />
+      {mode !== 'monolith' && <>
+      <Section title="Processing results">
+        <Metrics columns={3} values={[[ 'Received', data.metrics.received], ['Processed', data.metrics.processed], ['Failed', data.metrics.failed]]} />
       </Section>
       <Section title="Processing History">
         <Table headers={['Order ID', 'Product', 'Qty', 'Time', 'Result']} empty={data.history.length ? undefined : 'Processed orders will appear here.'}>
           {data.history.map((h, index) => <tr key={`${h.orderId}-${h.timestamp}-${index}`}><td>{h.orderId}</td><td>{h.product}</td><td>{h.quantity}</td><td>{time(h.timestamp)}</td><td><span className={`badge ${h.result !== 'processed' && h.result !== 'duplicate' ? 'badge-failed' : ''}`}>{results[h.result]}</span></td></tr>)}
         </Table>
       </Section>
+      </>}
     </>}
   </Panel>
 }

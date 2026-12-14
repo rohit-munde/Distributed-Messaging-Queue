@@ -22,33 +22,43 @@ public class InventoryPlaygroundController {
 
     public InventoryPlaygroundController(
             MongoTemplate mongo,
-            @Value("${dmq.consumer.enabled}") boolean enabled,
-            @Value("${dmq.consumer.id}") String consumerId
+            @Value("${spring.application.name}") String serviceName,
+            @Value("${spring.kafka.consumer.group-id}") String groupId,
+            @Value("${dmq.consumer.enabled:true}") boolean enabled
     ) {
         this.mongo = mongo;
-        this.consumer = new Consumer(!enabled, 0, 0, consumerId, "inventory");
+        this.consumer = new Consumer(!enabled, 0, 0, serviceName, groupId);
     }
 
     @GetMapping("/api/v1/playground")
-    public Snapshot snapshot() {
+    public Snapshot snapshot(@org.springframework.web.bind.annotation.RequestParam(defaultValue = "all") String mode) {
         List<Stock> stock = mongo.find(new Query().with(Sort.by("productId")), InventoryItem.class)
                 .stream().map(item -> new Stock(item.productId(), item.name(), item.availableQuantity(),
                         item.initialQuantity(), item.initialQuantity() - item.availableQuantity())).toList();
         Map<String, String> names = stock.stream().collect(Collectors.toMap(Stock::productId, Stock::name,
                 (first, second) -> first));
 
-        long received = mongo.count(new Query(), ProcessingAttempt.class);
-        long processed = count(Criteria.where("result").is("processed"));
-        long failed = count(Criteria.where("result").nin("processed", "duplicate"));
-        long acknowledged = count(Criteria.where("acknowledged").is(true));
+        long received = count(source(mode));
+        long processed = count(source(mode).and("result").is("processed"));
+        long failed = count(source(mode).and("result").nin("processed", "duplicate"));
+        long acknowledged = count(source(mode).and("acknowledged").is(true));
 
-        Query recent = Query.query(Criteria.where("orderId").ne(null))
+        Query recent = Query.query(source(mode).and("orderId").ne(null))
                 .with(Sort.by(Sort.Direction.DESC, "timestamp", "deliveryId")).limit(50);
         List<History> history = mongo.find(recent, ProcessingAttempt.class).stream()
                 .map(attempt -> new History(attempt.orderId(), attempt.productId(),
                         names.getOrDefault(attempt.productId(), attempt.productId()),
                         attempt.quantity(), attempt.result(), attempt.timestamp())).toList();
         return new Snapshot(stock, consumer, new Metrics(received, processed, failed, acknowledged), history);
+    }
+
+    private Criteria source(String mode) {
+        return switch (mode) {
+            case "kafka" -> Criteria.where("_id").regex("^(kafka:|orders:)");
+            case "rest" -> Criteria.where("_id").regex("^rest:");
+            case "dmq" -> Criteria.where("_id").not().regex("^(rest:|kafka:|orders:)");
+            default -> new Criteria();
+        };
     }
 
     private long count(Criteria criteria) {

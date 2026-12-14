@@ -4,6 +4,13 @@ spring:
   data:
     mongodb:
       uri: ${MONGODB_URI:mongodb://localhost:27017/inventory?serverSelectionTimeoutMS=3000}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: inventory-service
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
 server:
   port: ${SERVER_PORT:8082}
 management:
@@ -15,8 +22,6 @@ management:
     health:
       show-components: always
 dmq:
-  broker:
-    base-url: ${DMQ_BROKER_URL:http://localhost:8080}
   consumer:
     enabled: ${DMQ_CONSUMER_ENABLED:true}
     id: ${DMQ_CONSUMER_ID:inventory-01}

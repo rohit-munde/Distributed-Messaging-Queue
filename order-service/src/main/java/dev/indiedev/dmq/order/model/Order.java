@@ -9,7 +9,7 @@ import java.time.Instant;
 public record Order(
         @Id String id,
         Event event,
-        String publishStatus
+        String publishStatus, String mode, String outcome
 ) {
     public record Event(
             String eventId,

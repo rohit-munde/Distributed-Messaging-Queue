@@ -4,6 +4,13 @@ spring:
   data:
     mongodb:
       uri: ${MONGODB_URI:mongodb://localhost:27017/orders?serverSelectionTimeoutMS=3000}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      properties:
+        "[max.block.ms]": 3000
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
 server:
   port: ${SERVER_PORT:8081}
 management:
@@ -14,6 +21,3 @@ management:
   endpoint:
     health:
       show-components: always
-dmq:
-  broker:
-    base-url: ${DMQ_BROKER_URL:http://localhost:8080}

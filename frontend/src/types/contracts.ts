@@ -10,7 +10,7 @@ export interface OrderEvent extends OrderInput {
   orderId: string
   createdAt: string
 }
-export interface Order { event: OrderEvent; publishStatus: 'pending' | 'published' | 'failed' }
+export interface Order { event: OrderEvent; outcome?: string; publishStatus: 'completed' | 'pending' | 'published' | 'failed' }
 export interface Delivery {
   group: string
   role: 'inventory' | 'notification' | 'audit'
